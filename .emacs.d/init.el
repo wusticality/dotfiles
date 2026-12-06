@@ -1,4 +1,4 @@
-;;; init.el --- My init file.
+;;; init.el --- My init file. -*- lexical-binding: t; -*-
 
 ;;; Commentary:
 
@@ -239,10 +239,6 @@
     (setq show-paren-delay 0)
     (setq show-paren-when-point-inside-paren t)
     (show-paren-mode 1)
-
-    ;; Don't automatically debug on error.
-    ;; We enable this by hand if desired.
-    (setq debug-on-error nil)
 
     ;; Don't blink the cursor.
     (blink-cursor-mode -1)
@@ -636,7 +632,7 @@ Optional HEIGHT defaults to 0.85."
                              'face 'wusticality-modeline-git-branch))))
 
        ;; LSP status, shown only in lsp-managed buffers.
-       (:eval (when-let ((state (wusticality-modeline-lsp)))
+       (:eval (when-let* ((state (wusticality-modeline-lsp)))
                 (concat
                  (wusticality-modeline-icon #'nerd-icons-octicon
                                             "nf-oct-server"
@@ -1265,7 +1261,7 @@ With C-u, pick from known projects. With C-u C-u, pick a directory."
     ;; ends (completed or cancelled). Built-in remove-overlays, no advice.
     (defun my/lsp-clear-highlights-for-search ()
       "Clear lsp symbol highlights in the buffer the minibuffer was entered from."
-      (when-let ((buf (window-buffer (minibuffer-selected-window))))
+      (when-let* ((buf (window-buffer (minibuffer-selected-window))))
         (with-current-buffer buf
           (remove-overlays nil nil 'lsp-highlight t))))
     (add-hook 'minibuffer-setup-hook #'my/lsp-clear-highlights-for-search)))
@@ -1611,7 +1607,7 @@ With C-u, pick from known projects. With C-u C-u, pick a directory."
     (defun dirvish-side-toggle-no-focus ()
       "Toggle `dirvish-side' visibility without stealing focus."
       (interactive)
-      (if-let ((win (dirvish-side--session-visible-p)))
+      (if-let* ((win (dirvish-side--session-visible-p)))
           (delete-window win)
         (save-selected-window (dirvish-side))))
 
@@ -2164,8 +2160,10 @@ Styled by the wusticality theme.")
       ;; Use the nightly toolchain for formatting.
       (setq-local lsp-rust-analyzer-rustfmt-extra-args '["+nightly"])
 
-      ;; Increase the fontlock level.
+      ;; Set the maximum syntax highlighting level.
       (setq-local treesit-font-lock-level 4)
+
+      ;; Recompute the active syntax highlighting features.
       (treesit-font-lock-recompute-features))
     (add-hook 'rust-ts-mode-hook #'my/rust-ts-mode-setup)))
 
@@ -2193,17 +2191,24 @@ Styled by the wusticality theme.")
     ;; Setup new go buffers. Named so F12 reload stays idempotent.
     (defun my/go-ts-mode-setup ()
       "Configure new Go buffers."
+
       ;; Truncate lines.
       (setq truncate-lines t)
+
       ;; Golang uses tabs, not spaces.
-      (setq-default indent-tabs-mode t)
+      (setq-local indent-tabs-mode t)
+
       ;; Prevent lsp-mode from making edits before saving.
       (setq-local lsp-before-save-edits nil)
+
       ;; Let's organize imports and format on save.
       (add-hook 'before-save-hook 'lsp-organize-imports t t)
       (add-hook 'before-save-hook 'lsp-format-buffer t t)
-      ;; Increase the fontlock level.
+
+      ;; Set the maximum syntax highlighting level.
       (setq-local treesit-font-lock-level 4)
+
+      ;; Recompute the active syntax highlighting features.
       (treesit-font-lock-recompute-features))
     (add-hook 'go-ts-mode-hook #'my/go-ts-mode-setup)))
 

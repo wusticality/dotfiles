@@ -1,4 +1,4 @@
-;;; early-init.el --- My early init file.
+;;; early-init.el --- My early init file. -*- lexical-binding: t; -*-
 
 ;;; Commentary:
 

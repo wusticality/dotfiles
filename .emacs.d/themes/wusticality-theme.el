@@ -1,4 +1,4 @@
-;;; wusticality-theme.el --- My Emacs color theme.
+;;; wusticality-theme.el --- My Emacs color theme. -*- lexical-binding: t; -*-
 
 ;;; Commentary:
 
@@ -72,11 +72,11 @@
  ;; modeline
  ;;
 
- `(mode-line ((t (:background ,wusticality-hline :foreground ,wusticality-foreground :bold t :box nil))))
+ `(mode-line ((t (:background ,wusticality-hline :foreground ,wusticality-foreground :weight bold :box nil))))
  ;; mode-line-buffer-id
  ;; mode-line-emphasis
  ;; mode-line-highlight
- `(mode-line-inactive ((t (:background ,wusticality-hline :foreground ,wusticality-foreground :bold t :box nil))))
+ `(mode-line-inactive ((t (:background ,wusticality-hline :foreground ,wusticality-foreground :weight bold :box nil))))
  `(wusticality-modeline-modified ((t (:foreground ,wusticality-green :weight bold))))
  `(wusticality-modeline-buffer-name ((t (:foreground ,wusticality-magenta :weight bold))))
  `(wusticality-modeline-position ((t (:foreground ,wusticality-green :weight bold))))
@@ -130,8 +130,8 @@
  `(font-lock-property-use-face ((t (:foreground ,wusticality-foreground))))
  `(font-lock-punctuation-face ((t (:foreground ,wusticality-foreground))))
  `(font-lock-regexp-face ((t (:foreground ,wusticality-green))))
- `(font-lock-regexp-grouping-backslash ((t (:inherit font-lock-escape-face))))
- `(font-lock-regexp-grouping-construct ((t (:inherit font-lock-escape-face))))
+ `(font-lock-regexp-grouping-backslash ((t (:foreground ,wusticality-cyan))))
+ `(font-lock-regexp-grouping-construct ((t (:foreground ,wusticality-cyan))))
  `(font-lock-string-face ((t (:foreground ,wusticality-green))))
  `(font-lock-type-face ((t (:foreground ,wusticality-cyan))))
  `(font-lock-variable-name-face ((t (:foreground ,wusticality-pink))))
@@ -499,7 +499,7 @@
  ;;
 
  ;; flycheck-delimited-error
- `(flycheck-error ((t (:underline (:color ,wusticality-red :style line) :bold t))))
+ `(flycheck-error ((t (:underline (:color ,wusticality-red :style line) :weight bold))))
  ;; flycheck-error-delimiter
  ;; flycheck-error-list-checker-name
  ;; flycheck-error-list-column-number
@@ -515,9 +515,9 @@
  ;; flycheck-fringe-error
  ;; flycheck-fringe-info
  ;; flycheck-fringe-warning
- `(flycheck-info ((t (:underline (:color ,wusticality-green :style line) :bold t))))
+ `(flycheck-info ((t (:underline (:color ,wusticality-green :style line) :weight bold))))
  ;; flycheck-verify-select-checker
- `(flycheck-warning ((t (:underline (:color ,wusticality-orange :style line) :bold t))))
+ `(flycheck-warning ((t (:underline (:color ,wusticality-orange :style line) :weight bold))))
  ;; flymake-error
  ;; flymake-note
  ;; flymake-warning
