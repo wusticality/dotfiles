@@ -2089,11 +2089,23 @@ Styled by the wusticality theme.")
     ;; Hide the welcome banner.
     (setq agent-shell-show-welcome-message nil)
 
+    ;; Show the full conversation when restoring a session.
+    (setq agent-shell-session-restore-verbosity 'full)
+
     ;; Don't automatically insert context.
     (setq agent-shell-context-sources nil)
 
+    ;; Start Claude sessions with Opus 5.5.
+    (setq agent-shell-anthropic-default-model-id "claude-opus-5-5")
+
+    ;; Use Auto permissions for new Claude sessions.
+    (setq agent-shell-anthropic-default-session-mode-id "auto")
+
     ;; Syntax highlight code blocks.
     (setq agent-shell-highlight-blocks t)
+
+    ;; Draw top and bottom table borders (local renderer extension).
+    (setq agent-shell-markdown-table-outer-borders t)
 
     ;; Use a brain icon for thoughts.
     (setq agent-shell-thought-process-icon (nerd-icons-mdicon "nf-md-brain")))
