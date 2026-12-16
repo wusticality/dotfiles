@@ -1184,6 +1184,12 @@ With C-u, pick from known projects. With C-u C-u, pick a directory."
     (setq magit-status-show-untracked-files 'all))
   :config
   (progn
+    ;; Use more diff context in Magit without changing Git's global config.
+    (unless (member "diff.context=16" magit-git-global-arguments)
+      (setq magit-git-global-arguments
+            (append magit-git-global-arguments '("-c" "diff.context=16"))))
+
+    ;; Open revisions and stashes in the current window by default.
     ;; Open the status buffer in the current window and select it.
     ;; If a magit-status buffer is already visible somewhere, jump to
     ;; that window instead of opening a duplicate.
@@ -1192,7 +1198,57 @@ With C-u, pick from known projects. With C-u C-u, pick a directory."
             (or (and (eq (buffer-local-value 'major-mode buffer)
                          'magit-status-mode)
                      (get-buffer-window buffer))
+                (and (memq (buffer-local-value 'major-mode buffer)
+                           '(magit-revision-mode magit-stash-mode))
+                     (display-buffer-same-window buffer nil))
                 (magit-display-buffer-same-window-except-diff-v1 buffer))))
+
+    (defun my-magit-show-commit (other-window)
+      "Show the commit here, or in another window with a prefix argument."
+      (interactive "P")
+      (let ((magit-display-buffer-function
+             (if other-window
+                 (lambda (buffer)
+                   (display-buffer buffer '(display-buffer-pop-up-window
+                                            (inhibit-same-window . t))))
+               (lambda (buffer)
+                 (display-buffer-same-window buffer nil))))
+            (current-prefix-arg nil))
+        (call-interactively #'magit-show-commit)))
+
+    (define-key magit-commit-section-map [remap magit-visit-thing]
+                #'my-magit-show-commit)
+
+    (defun my-magit-show-stash (other-window)
+      "Show the stash here, or in another window with a prefix argument."
+      (interactive "P")
+      (let ((magit-display-buffer-function
+             (if other-window
+                 (lambda (buffer)
+                   (display-buffer buffer '(display-buffer-pop-up-window
+                                            (inhibit-same-window . t))))
+               (lambda (buffer)
+                 (display-buffer-same-window buffer nil))))
+            (current-prefix-arg nil))
+        (call-interactively #'magit-stash-show)))
+
+    (define-key magit-stash-section-map [remap magit-visit-thing]
+                #'my-magit-show-stash)
+
+    (defun my-magit-collapse-sections ()
+      "Show lists with files collapsed and their nested hunks expanded."
+      ;; Status and stashes nest files inside groups, unlike revisions.
+      ;; Expand nested sections before hiding their parents, so opening
+      ;; a file reveals its diff without having to open each hunk.
+      (cond
+       ((derived-mode-p 'magit-status-mode 'magit-stash-mode)
+        (magit-section-show-level-4-all)
+        (magit-section-show-level-2-all))
+       ((derived-mode-p 'magit-revision-mode)
+        (magit-section-show-level-3-all)
+        (magit-section-show-level-1-all))))
+
+    (add-hook 'magit-refresh-buffer-hook #'my-magit-collapse-sections)
 
     (defun my-magit-status ()
       "Open magit status. With C-u, pick from known repos. With C-u C-u, browse."
@@ -1204,7 +1260,7 @@ With C-u, pick from known projects. With C-u C-u, pick a directory."
         (magit-status (ivy-read "repo: " (project-known-project-roots))))
        (t
         (call-interactively 'magit-status)))
-      (magit-section-show-level-2-all))))
+      (my-magit-collapse-sections))))
 
 ;;
 ;; lsp-mode
