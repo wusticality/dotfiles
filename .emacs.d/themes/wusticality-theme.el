@@ -523,6 +523,12 @@
  ;; flymake-warning
 
  ;;
+ ;; agent-shell
+ ;;
+
+ `(agent-shell-markdown-table-zebra ((t (:inherit agent-shell-markdown-table))))
+
+ ;;
  ;; hl-todo
  ;;
 
