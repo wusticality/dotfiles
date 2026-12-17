@@ -2178,6 +2178,28 @@ Styled by the wusticality theme.")
             (delete-region start (point))))))
     (add-hook 'agent-shell-mode-hook #'my/agent-shell-trim-leading-blank-lines)
 
+    ;; Add top and bottom borders to rendered tables, built from the
+    ;; header separator row so the column junctions line up.
+    (defun my/agent-shell-table-outer-borders (rendered)
+      "Wrap RENDERED table text in top and bottom border lines."
+      (if-let* (((bound-and-true-p agent-shell-markdown-table-outer-borders))
+                (separator (seq-find (lambda (line) (string-prefix-p "├" line))
+                                     (split-string rendered "\n"))))
+          (cl-flet ((border (left middle right)
+                      (propertize
+                       (concat (mapcar (lambda (char)
+                                         (pcase char
+                                           (?├ left)
+                                           (?┼ middle)
+                                           (?┤ right)
+                                           (_ char)))
+                                       separator))
+                       'face 'agent-shell-markdown-table-border)))
+            (concat (border ?┌ ?┬ ?┐) "\n" rendered "\n" (border ?└ ?┴ ?┘)))
+        rendered))
+    (advice-add 'agent-shell-markdown--render-table-source
+                :filter-return #'my/agent-shell-table-outer-borders)
+
     ;; Use tree-sitter modes for fenced code blocks. The renderer appends
     ;; -mode to these prefixes and does not use major-mode-remap-alist.
     (dolist (mapping '(("rust" . "rust-ts")
