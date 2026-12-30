@@ -2169,6 +2169,9 @@ Styled by the wusticality theme.")
     ;; Use Auto permissions for new Claude sessions.
     (setq agent-shell-anthropic-default-session-mode-id "auto")
 
+    ;; Use Auto review for new Codex sessions.
+    (setq agent-shell-openai-default-session-mode-id "agent")
+
     ;; Syntax highlight code blocks.
     (setq agent-shell-highlight-blocks t)
 
