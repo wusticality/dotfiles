@@ -16,7 +16,10 @@ In Git requests, combine actions as asked. Interpret natural language in context
 
 ## Local changes
 
-- Stage only on explicit request. Review the staged diff before committing. Stop if empty.
+- A bare commit or amend operates on staged changes only.
+- When explicitly asked to make changes and commit or amend them, stage those changes
+  as part of the request. Never stage unrelated changes.
+- Review the staged diff first. If empty, stop for a new commit.
 - Amend based on HEAD plus staged changes. If nothing is staged, amend only the message.
 - Squash the requested commits (default: all branch commits since the merge base) into one.
   Require at least two commits and nothing staged. Save HEAD and preserve unstaged work.
