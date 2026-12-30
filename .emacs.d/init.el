@@ -1248,7 +1248,19 @@ With C-u, pick from known projects. With C-u C-u, pick a directory."
         (magit-section-show-level-3-all)
         (magit-section-show-level-1-all))))
 
-    (add-hook 'magit-refresh-buffer-hook #'my-magit-collapse-sections)
+    (defvar-local my-magit-collapsed-for nil
+      "The revision this buffer's sections were last collapsed for.")
+
+    (defun my-magit-maybe-collapse-sections ()
+      "Collapse sections on first display, a new revision, or `magit-refresh'.
+Other refreshes, like staging a hunk, keep what you expanded."
+      (let ((key (list magit-buffer-revision)))
+        (when (or (not (equal my-magit-collapsed-for key))
+                  (eq this-command 'magit-refresh))
+          (setq my-magit-collapsed-for key)
+          (my-magit-collapse-sections))))
+
+    (add-hook 'magit-refresh-buffer-hook #'my-magit-maybe-collapse-sections)
 
     (defun my-magit-status ()
       "Open magit status. With C-u, pick from known repos. With C-u C-u, browse."
